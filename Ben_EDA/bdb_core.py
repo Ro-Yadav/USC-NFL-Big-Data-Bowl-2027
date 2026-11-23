@@ -385,7 +385,8 @@ class Project:
             return m.report_primary_injury.iloc[0] if len(m) else None
         onsets["reported_injury"] = onsets.apply(match, axis=1) if len(onsets) else []
         txt = onsets.reported_injury.astype(str).str.lower()
-        onsets["confirmed"] = onsets.reported_injury.notna() & ~txt.str.contains("concussion|head")
+        # confirmed = a reported football injury; illness, personal, rest, concussion/head and non-football reasons excluded
+        onsets["confirmed"] = onsets.reported_injury.notna() & ~txt.str.contains(EXCLUDE_INJURY)
         onsets["soft_tissue"] = onsets.confirmed & txt.str.contains(SOFT_TISSUE)
         tracked = T["games"].groupby("season").week.agg(["min", "max"])
         inj = onsets[onsets.confirmed & onsets.nflId.isin(fam_ids)].copy()
