@@ -1,0 +1,60 @@
+# Big Data Bowl 2027: Ben_EDA
+
+**Question:** can repeated, tracked Combine reps measure the movement tendencies that game tracking links to injury, which one or two attempts can't?
+
+**Argument in five steps**
+1. Injury is the most valuable thing a scout could project (about 1 in 4 rookies who play 4+ games get hurt; 19–31% in every draft-round group).
+2. The Combine can't provide it: one or two attempts don't measure movement reliably (attempt-to-attempt r = 0.18–0.32), and Combine results don't separate rookies who got hurt.
+3. Game tracking shows where injury risk is visible (in-season signal sweeps).
+4. More reps make measurement reliable, and reliable measurement makes the injury question answerable.
+5. A drill for each position group built on repeated, tracked reps.
+
+The running record of decisions, pre-registrations and results is the findings doc on claude.ai ("BDB 2027 — Combine Movement…").
+
+## Layout
+
+```
+USC-NFL-Big-Data-Bowl-2027/
+├── data/                         repo data (games, players, player_play, combine and game tracking)
+└── Ben_EDA/
+    ├── README.md                 this file
+    ├── bdb_core.py               shared code: loading, tracking measures, injury definition, controls, Combine measures
+    ├── bdb2027_main.ipynb        Steps 1–5 end to end            -> outputs/main/
+    ├── bdb2027_signal_sweep3.ipynb  in-season signal sweep (Step 3 evidence) -> outputs/sweep3/
+    ├── organize_project.py       one-time tidy script (plan first, then --apply)
+    ├── external/                 nflverse snapshots (injuries, players)
+    ├── tools/                    play viewer and play animation (not used by the analysis; paths need ../../data)
+    ├── synthetic/                synthetic data generators (demo/testing only)
+    ├── archive/                  everything superseded, kept for the record (notebooks won't run from here)
+    │   ├── db_v1/  ol_v1/  early_exploration/
+    │   ├── sweeps/               signal sweep v1 and v2, with their outputs (outputs_sweep_v1, outputs_sweep_v2)
+    │   └── outputs/              outputs of other superseded notebooks (cross_position, definitive_checks, ...)
+    └── outputs/
+        ├── cache/                tracking caches (rebuilt automatically if deleted; slow)
+        ├── main/                 tables and figures from bdb2027_main
+        ├── sweep3/               signal ledger, heatmaps, forest plot, drill map, case examples
+        └── pitch_figures/        figures used in the deck and pitch
+```
+
+## Notebooks
+
+| Notebook | Answers | Status |
+|---|---|---|
+| `bdb2027_main.ipynb` | Steps 1–5: injury burden, Combine reliability and prediction, in-season model, reps → reliability, drill recommendations | Run on real data. Rerun needed: illness is now excluded from injuries |
+| `bdb2027_signal_sweep3.ipynb` | Every in-season tracking signal × group × outcome, verified with 7 checks; drill map; case examples | Built and tested on 2023; full run pending |
+| `archive/sweeps/…sweep.ipynb`, `…sweep2.ipynb` | Earlier sweeps (v1: 115 tests; v2: 821 tests, found the hard-cut and coverage problems) | Superseded by v3 |
+| `archive/db_v1`, `ol_v1`, `early_exploration` | First DB and OL analyses, exploration | Superseded by main |
+
+## Running
+
+From `Ben_EDA/`, with `../data/` in place and internet access for nflverse:
+- `bdb2027_main.ipynb`, then `bdb2027_signal_sweep3.ipynb`.
+- First runs build caches in `outputs/cache/` (the sweep reads each season's raw tracking once); later runs reuse them.
+- Each notebook's last cell prints what to send back for review.
+
+## Conventions
+
+- **Injury (onset):** snap-share change point confirmed on the injury report within a week; illness, rest, personal, non-football and concussion/head excluded. **New listing:** on the report (game status or limited/no practice) with a football injury, not listed in the 2 weeks before; **lower-body listing** is the main test for movement signals.
+- **Tests are written down before running** (findings doc), and nulls are reported.
+- **Sweep tiers:** Verified (every applicable check passes) > Near-verified (p < 0.05, fails exactly one check, named) > Supported > Exploratory > null. Groups with under 10 injuries are capped at Exploratory.
+- Units: yards, seconds, yd/s, yd/s², degrees/s. Tracking is 10 frames per second.
