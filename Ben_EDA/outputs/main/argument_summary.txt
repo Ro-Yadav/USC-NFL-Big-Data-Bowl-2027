@@ -1,0 +1,9 @@
+Step 1: 25% of rookies who played 4+ games lost games to injury; 338 rookie games lost; injured share by round 7%–31%.
+Step 2a: 75% of player-drills get one attempt, 24% get two, 1.0% three or more.
+Step 2b: Combine results vs. rookie injury: 9 of 66 tests p < 0.05 (3.3 expected by chance), 4 pass false-discovery control; AUC 0.54 base vs. 0.55 with everything.
+Step 2c: one-attempt r on the DB backpedal-and-transition drill and receiver gauntlet: DB max_dec 0.73 (2 reps); DB keep 0.32 (9 reps); Receivers max_dec 0.67 (2 reps); Receivers keep 0.36 (7 reps).
+Step 4a: at reliability 0.8, 89% of a real effect shows and 67% of top-quarter players are flagged again; at 0.3, 55% and 38%.
+Step 4b: Spearman-Brown predicts game-rep reliability within a median 0.01; one drill rep is worth 88 game reps (median).
+Step 4c: to_whistle_lvl: OR 0.47 with all plays (reliability 0.85) vs. 0.70 with 1 play per game (reliability 0.14); theory predicted 0.74.
+Step 4c: top_speed_m1: OR 1.51 with all plays (reliability 0.14) vs. 1.18 with 1 play per game (reliability 0.04); theory predicted 1.24.
+Step 4d/5: reps for 0.8 by theme: DB Consistency across reps 9; DB Left/right balance 24; Receivers Fade 34; Receivers Consistency across reps 6; Receivers Left/right balance 24; break mechanics (slowest measure) DB 9, Receivers 14; reps per player for every estimable theme: DB 24, Receivers 34.

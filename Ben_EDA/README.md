@@ -19,14 +19,19 @@ USC-NFL-Big-Data-Bowl-2027/
 └── Ben_EDA/
     ├── README.md                 this file
     ├── bdb_core.py               shared code: loading, tracking measures, injury definition, controls, Combine measures
-    ├── bdb2027_main.ipynb        Steps 1–5 end to end            -> outputs/main/
-    ├── bdb2027_signal_sweep3.ipynb  in-season signal sweep (Step 3 evidence) -> outputs/sweep3/
+    ├── bdb2027_main.ipynb        MAIN: Steps 1–5 in one place (ledger, themes, 0.8 argument, reps per theme, drills) -> outputs/main/
+    ├── bdb_reps.py               measurement math for the main notebook: reliability, why 0.8, split-half curves, theme scores, themes map
+    ├── bdb_sweep.py              shared sweep machinery: injury labels, player-weeks, the seven checks, tiers
+    ├── bdb2027_signal_sweep3.ipynb  in-season signal sweep, all groups (Step 3 evidence) -> outputs/sweep3/
+    ├── bdb2027_db_wr_deep_dive.ipynb  DB and receiver deep dive, predictability, Combine drill reliability -> outputs/dbwr/
+    ├── bdb2027_dbwr_robustness.ipynb  robustness checks of reaction time and catch-point braking -> outputs/robust/
     ├── organize_project.py       one-time tidy script (plan first, then --apply)
     ├── external/                 nflverse snapshots (injuries, players)
     ├── tools/                    play viewer and play animation (not used by the analysis; paths need ../../data)
     ├── synthetic/                synthetic data generators (demo/testing only)
     ├── archive/                  everything superseded, kept for the record (notebooks won't run from here)
     │   ├── db_v1/  ol_v1/  early_exploration/
+    │   ├── main_v1/              the first main notebook (superseded by the unified bdb2027_main.ipynb)
     │   ├── sweeps/               signal sweep v1 and v2, with their outputs (outputs_sweep_v1, outputs_sweep_v2)
     │   └── outputs/              outputs of other superseded notebooks (cross_position, definitive_checks, ...)
     └── outputs/
@@ -40,15 +45,19 @@ USC-NFL-Big-Data-Bowl-2027/
 
 | Notebook | Answers | Status |
 |---|---|---|
-| `bdb2027_main.ipynb` | Steps 1–5: injury burden, Combine reliability and prediction, in-season model, reps → reliability, drill recommendations | Run on real data. Rerun needed: illness is now excluded from injuries |
-| `bdb2027_signal_sweep3.ipynb` | Every in-season tracking signal × group × outcome, verified with 7 checks; drill map; case examples | Built and tested on 2023; full run pending |
-| `archive/sweeps/…sweep.ipynb`, `…sweep2.ipynb` | Earlier sweeps (v1: 115 tests; v2: 821 tests, found the hard-cut and coverage problems) | Superseded by v3 |
-| `archive/db_v1`, `ol_v1`, `early_exploration` | First DB and OL analyses, exploration | Superseded by main |
+| `bdb2027_main.ipynb` | **Main.** Steps 1–5: injury burden; why the Combine can't provide it (attempts, results vs. injury, reliability); one ledger of every in-season test with tiers, roles and themes; why 0.8, Spearman–Brown on game reps, attenuation on real injuries; reps per theme; existing drill support; proposed drills | Built Nov 23; tested on 2023 tracking + full Combine. Full run pending |
+| `bdb2027_signal_sweep3.ipynb` | Evidence: every in-season tracking signal × group × outcome, seven checks (read by main) | Run on real data (2 Verified, 9 Near-verified) |
+| `bdb2027_db_wr_deep_dive.ipynb` | Evidence: new DB/receiver measures, triangulation, predictability (read by main) | Run on real data (11 Verified, 24 Near-verified) |
+| `bdb2027_dbwr_robustness.ipynb` | Evidence: reaction-time and catch-point robustness (read by main) | Run on real data |
+| `archive/main_v1/…main.ipynb` | First main notebook | Superseded by the unified main |
+| `archive/sweeps/…sweep.ipynb`, `…sweep2.ipynb` | Earlier sweeps (v1: 115 tests; v2: 821 tests) | Superseded by v3 |
+| `archive/db_v1`, `ol_v1`, `early_exploration` | First DB and OL analyses, exploration | Superseded |
 
 ## Running
 
 From `Ben_EDA/`, with `../data/` in place and internet access for nflverse:
-- `bdb2027_main.ipynb`, then `bdb2027_signal_sweep3.ipynb`.
+- Evidence notebooks first (they build the caches and ledgers): `bdb2027_signal_sweep3.ipynb`, `bdb2027_db_wr_deep_dive.ipynb`, `bdb2027_dbwr_robustness.ipynb`.
+- Then `bdb2027_main.ipynb` (a few minutes once the caches exist). It reads `outputs/sweep3/`, `outputs/dbwr/`, `outputs/robust/` and the rep caches; it never changes a tier.
 - First runs build caches in `outputs/cache/` (the sweep reads each season's raw tracking once); later runs reuse them.
 - Each notebook's last cell prints what to send back for review.
 
@@ -57,4 +66,6 @@ From `Ben_EDA/`, with `../data/` in place and internet access for nflverse:
 - **Injury (onset):** snap-share change point confirmed on the injury report within a week; illness, rest, personal, non-football and concussion/head excluded. **New listing:** on the report (game status or limited/no practice) with a football injury, not listed in the 2 weeks before; **lower-body listing** is the main test for movement signals.
 - **Tests are written down before running** (findings doc), and nulls are reported.
 - **Sweep tiers:** Verified (every applicable check passes) > Near-verified (p < 0.05, fails exactly one check, named) > Supported > Exploratory > null. Groups with under 10 injuries are capped at Exploratory.
+- **Themes** (main notebook): Fade, Consistency across reps, Left/right balance, Break mechanics, Reaction to the ball (drill-measurable); Speed and break exposure, Contact-point braking (game only); line play. Map in `bdb_reps.THEME_OF`.
+- **Reps per theme:** one-rep reliability of the base measure from the Combine (attempt 1 vs. 2) × how many more reps the theme score needs than a plain average, from game reps; left/right balance from the Combine directly.
 - Units: yards, seconds, yd/s, yd/s², degrees/s. Tracking is 10 frames per second.
