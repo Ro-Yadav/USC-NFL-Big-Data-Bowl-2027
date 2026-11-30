@@ -25,6 +25,9 @@ USC-NFL-Big-Data-Bowl-2027/
     ├── bdb2027_signal_sweep3.ipynb  in-season signal sweep, all groups (Step 3 evidence) -> outputs/sweep3/
     ├── bdb2027_db_wr_deep_dive.ipynb  DB and receiver deep dive, predictability, Combine drill reliability -> outputs/dbwr/
     ├── bdb2027_dbwr_robustness.ipynb  robustness checks of reaction time and catch-point braking -> outputs/robust/
+    ├── bdb2027_reps_evidence.ipynb    reps as the predictor: preseason profiles, rep-dose curve, standardized reps, measurement error, Combine dose -> outputs/reps_evidence/
+    ├── bdb_evidence.py           shared code for the reps notebook: rep features for any game type, per-season injury outcomes, profiles, statistics
+    ├── check_preseason.py        quick check that each game_tracking file holds preseason plays, and of their quality
     ├── organize_project.py       one-time tidy script (plan first, then --apply)
     ├── external/                 nflverse snapshots (injuries, players)
     ├── tools/                    play viewer and play animation (not used by the analysis; paths need ../../data)
@@ -49,6 +52,7 @@ USC-NFL-Big-Data-Bowl-2027/
 | `bdb2027_signal_sweep3.ipynb` | Evidence: every in-season tracking signal × group × outcome, seven checks (read by main) | Run on real data (2 Verified, 9 Near-verified) |
 | `bdb2027_db_wr_deep_dive.ipynb` | Evidence: new DB/receiver measures, triangulation, predictability (read by main) | Run on real data (11 Verified, 24 Near-verified) |
 | `bdb2027_dbwr_robustness.ipynb` | Evidence: reaction-time and catch-point robustness (read by main) | Run on real data |
+| `bdb2027_reps_evidence.ipynb` | Tier 1: does a measure built from more reps predict injury better? Preseason profiles → that season's injuries (A2), the rep-dose curve (A3), Combine vs. preseason agreement (A4), standardized game reps (B), measurement-error correction (C), dose inside the Combine (D), specification curve, verdicts against the Nov 29 pre-registration | Built Nov 29; tested on 2023. Full run pending |
 | `archive/main_v1/…main.ipynb` | First main notebook | Superseded by the unified main |
 | `archive/sweeps/…sweep.ipynb`, `…sweep2.ipynb` | Earlier sweeps (v1: 115 tests; v2: 821 tests) | Superseded by v3 |
 | `archive/db_v1`, `ol_v1`, `early_exploration` | First DB and OL analyses, exploration | Superseded |
@@ -57,6 +61,7 @@ USC-NFL-Big-Data-Bowl-2027/
 
 From `Ben_EDA/`, with `../data/` in place and internet access for nflverse:
 - Evidence notebooks first (they build the caches and ledgers): `bdb2027_signal_sweep3.ipynb`, `bdb2027_db_wr_deep_dive.ipynb`, `bdb2027_dbwr_robustness.ipynb`.
+- `bdb2027_reps_evidence.ipynb` builds its own caches (`ev_v1_*`); it reads the sweep and deep-dive ledgers only to compare rebuilt signals. First run: about an hour.
 - Then `bdb2027_main.ipynb` (a few minutes once the caches exist). It reads `outputs/sweep3/`, `outputs/dbwr/`, `outputs/robust/` and the rep caches; it never changes a tier.
 - First runs build caches in `outputs/cache/` (the sweep reads each season's raw tracking once); later runs reuse them.
 - Each notebook's last cell prints what to send back for review.
@@ -66,6 +71,8 @@ From `Ben_EDA/`, with `../data/` in place and internet access for nflverse:
 - **Injury (onset):** snap-share change point confirmed on the injury report within a week; illness, rest, personal, non-football and concussion/head excluded. **New listing:** on the report (game status or limited/no practice) with a football injury, not listed in the 2 weeks before; **lower-body listing** is the main test for movement signals.
 - **Tests are written down before running** (findings doc), and nulls are reported.
 - **Sweep tiers:** Verified (every applicable check passes) > Near-verified (p < 0.05, fails exactly one check, named) > Supported > Exploratory > null. Groups with under 10 injuries are capped at Exploratory.
+- **Preseason** (reps notebook): preseason tracking (weeks 0–3, August) is used only in `bdb2027_reps_evidence.ipynb`; `bdb_core` keeps regular season only. nflverse has no preseason injury reports or snaps, and `coverage_assignment` is empty in preseason.
+- **Season outcome** (`bdb_evidence.season_outcomes`): games missed with a football injury in a regular season, the same rule as the rookie outcome in `bdb_core` (checked identical on all 392 rookie seasons).
 - **Themes** (main notebook): Fade, Consistency across reps, Left/right balance, Break mechanics, Reaction to the ball (drill-measurable); Speed and break exposure, Contact-point braking (game only); line play. Map in `bdb_reps.THEME_OF`.
 - **Reps per theme:** one-rep reliability of the base measure from the Combine (attempt 1 vs. 2) × how many more reps the theme score needs than a plain average, from game reps; left/right balance from the Combine directly.
 - Units: yards, seconds, yd/s, yd/s², degrees/s. Tracking is 10 frames per second.
