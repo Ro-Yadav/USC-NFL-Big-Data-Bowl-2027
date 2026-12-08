@@ -1,0 +1,6 @@
+Step 1: 25% of rookies who played 4+ games lost games to injury; 338 rookie games lost; injured share by round 7%–31%.
+Step 2a: 75% of player-drills get one attempt, 24% two, 1.0% three or more.
+Step 2b: Combine vs. rookie injury: 9 of 66 tests p < 0.05 (3.3 by chance), 4 pass false-discovery control; AUC 0.54 base vs. 0.55 with everything.
+Step 2c: median one-attempt r, DB position drills 0.36.
+Step 2d: same-type breaks within a rep agree at W drill 0.31 (9 breaks for 0.8); Box drill 0.62 (3 breaks for 0.8); Teryl Austin 2 0.08 (45 breaks for 0.8); best agreement of any drill with the W drill r = 0.01.
+Step 2e: Combine wideness vs. NFL knee/lower-body injury: 0 pass; smallest p 0.046 (knee, wide_Backpedal, 90° break, OR 1.79).

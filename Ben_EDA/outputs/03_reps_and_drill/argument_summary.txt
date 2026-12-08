@@ -1,0 +1,13 @@
+Step 1: 25% of rookies who played 4+ games lost games to injury; 338 rookie games lost; injured share by round 7%–31%.
+Step 2a: 75% of player-drills get one attempt, 24% two, 1.0% three or more.
+Step 2b: Combine vs. rookie injury: 9 of 66 tests p < 0.05 (3.3 by chance), 4 pass false-discovery control; AUC 0.54 base vs. 0.55 with everything.
+Step 2c: median one-attempt r, DB position drills 0.36.
+Step 2d: same-type breaks within a rep agree at W drill 0.31 (9 breaks for 0.8); Box drill 0.62 (3 breaks for 0.8); Teryl Austin 2 0.08 (45 breaks for 0.8); best agreement of any drill with the W drill r = 0.01.
+Step 2e: Combine wideness vs. NFL knee/lower-body injury: 0 pass; smallest p 0.046 (knee, wide_Backpedal, 90° break, OR 1.79).
+Step 3: Wideness is a game habit (season reliability ≥ 0.7): 0.14; Combine matches games (r ≥ 0.3): best r 0.19, n = 88; In-season signal (Supported or better): 10 signals; Robust (4 of 4 checks): 6 of 11; Generalizes (7 of 7 tests): 4 of 9; Season carry-over: 0 pass; smallest p 0.124 (lower_next, share_tight)
+Step 4a: at reliability 0.8, 89% of a real effect shows and 67% of top-quarter players are flagged again; at 0.3, 55% and 38%.
+Step 4b: Combine today: W drill reliability 0.47 from 2 breaks (9 for 0.8); Box drill reliability 0.76 from 2 breaks (3 for 0.8); Teryl Austin 2 reliability 0.15 from 2 breaks (45 for 0.8).
+Step 4c: season wideness from game breaks: 0.19 at 20, 0.12 at 50, 0.43 at 100, 0.42 at 200, 0.42 at 400; fitted one-break r 0.003.
+Step 4d: radius_med_lvl: OR 0.51 with all breaks (reliability 0.39) vs. 0.78 with 1 break per game (reliability 0.04); 4 of 4 reduced settings within 0.10 of theory; passes.
+Step 4d: wide_med_lvl: OR 0.46 with all breaks (reliability 0.35) vs. 0.73 with 1 break per game (reliability 0.03); 3 of 4 reduced settings within 0.10 of theory; passes.
+Step 5: the 24-rep block gives median wideness a reliability of 0.92–0.97 (0.73–0.91 per break type).
