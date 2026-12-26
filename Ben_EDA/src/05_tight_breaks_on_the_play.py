@@ -16,7 +16,7 @@
 # 3. Receiver separation at the throw (matched-receiver subset)
 # 4. Are tight breakers the better players? (player level, descriptive)
 # 5. Verdicts (pre-registered) and the trade-off in numbers
-# 6. What to send back
+# 6. Summary of results
 #
 # **Run** from `Ben_EDA/` after notebook 02 (reuses `outputs/cache/`). The first run reads each game tracking file once for throw times and, if the old notebook 05 cache is missing, once more to match receivers; later runs use the cache. Outputs go to `outputs/05_tight_on_the_play/`. *Replaces* the earlier 05 (context tests), whose results are in the findings doc.
 
@@ -342,8 +342,14 @@ if inj:
           f"(1 SD of that signal = {sd_sig:.3f} wideness units, vs. {psm['mean'].std():.3f} for style here)")
 print(f"Play side (Q1): completion on credited plays {base:.1%} -> {tight:.1%} for a DB 1 SD tighter in style")
 
+# %%
+comp = CRED[CRED.complete == 1].dropna(subset=["pass_length", "yards_gained"])
+m = fit_ols("yards_gained ~ style + dev + C(entry) + pass_length", comp)
+print(len(comp), "catches from", comp.nfl_id.nunique(), "DBs; median yards", comp.yards_gained.median())
+print(pd.DataFrame({"coef": m.params, "lo": m.conf_int()[0], "hi": m.conf_int()[1], "p": m.pvalues}).loc[["style", "dev"]].round(2))
+
 # %% [markdown]
-# ## 6. What to send back
+# ## 6. Summary of results
 #
 # 1. The setup line (breaks, player-seasons, throw-time coverage, SD sizes).
 # 2. The `MECH` table (Section 1).

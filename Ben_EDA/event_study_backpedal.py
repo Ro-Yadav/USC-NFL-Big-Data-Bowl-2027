@@ -12,7 +12,7 @@ Run from Ben_EDA/ after 02_break_shape_and_injury.ipynb (it reuses the game-brea
     python event_study_backpedal.py --outcome onset      # start of missed time
 
 Outputs (outputs/02_break_shape/): event_study_<outcome>_<corners|safeties|all_dbs>.png, event_study_<outcome>_profiles.csv,
-event_study_<outcome>_summary.csv. Send back the printout and the figure.
+event_study_<outcome>_summary.csv. The printout and the figure are the results.
 
 Definitions (same as the corner run-up signal, wide_ba_chg):
 - backpedal wideness of a game = median wideness of his backpedal breaks that game (3+ backpedal breaks needed)

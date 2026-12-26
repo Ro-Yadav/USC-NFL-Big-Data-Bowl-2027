@@ -5,8 +5,10 @@
 # |---|---|---|
 # | E | Do standard Combine measures (and today's drill break shape) predict rookie-season outcomes? | Pre-registered |
 # | F | How many Combine classes would it take to detect a break-shape injury effect, at today's reliability vs. the extended drill's? | Simulation |
+# | F2 | The same at 8 and 16 reps | Simulation |
+# | F3 | The same with only the DBs who have a rookie outcome (about 28 per class), including the 90°-only core | Simulation |
 #
-# **Run** from `Ben_EDA/` after notebook 02 (uses `outputs/cache/`). Each item ends with a **SEND BACK** cell: copy what that one cell prints and paste it back. Outputs also go to `outputs/07_combine/`.
+# **Run** from `Ben_EDA/` after notebook 02 (uses `outputs/cache/`). Each item ends with a summary cell that prints its results. Outputs also go to `outputs/07_combine/`.
 
 # %% [markdown]
 # ## Pre-registration (fixed 2026-12-17, before the full-data run)
@@ -206,7 +208,7 @@ if len(E3):
     fig.tight_layout(); fig.savefig(OUT / "E3_correlations.png", dpi=150); plt.show()
 
 # %%
-# ===== SEND BACK: E =====
+# Summary: E
 print("E. COMBINE VS. ROOKIE OUTCOMES")
 print(f"Combine DBs {len(cr)}, played as rookies {int(cr.played_rookie.sum())}, rookie lower-body listing rate {cr.inj_rookie.mean():.1%} ({int(cr.inj_rookie.sum())})")
 print("E1 (5 standard measures):")
@@ -283,8 +285,41 @@ ax.legend(frameon=False); ax.set_title(f"Classes of {CLASS} DBs, rookie listing 
 fig.tight_layout(); fig.savefig(OUT / "F_power.png", dpi=150); plt.show()
 
 # %%
-# ===== SEND BACK: F =====
+# reliability per SD
 print(f"F. POWER: classes of {CLASS} DBs, rookie lower-body listing rate {P0:.1%}, 80% power, one-sided 0.05, {N_SIM} sims per point (blank = more than 60)")
 for r in FT.itertuples():
     c = "more than 60" if pd.isna(r.classes) else int(r.classes)
     print(f"   {r.effect:<32} {r.measure:<26} reliability {r.reliability:.2f}: {c} classes")
+
+# %% [markdown]
+# ## F2. Classes needed at 8 and 16 reps
+#
+# Added 2026-12-23 after the core changed from 12 reps to 8: the same simulation at the 8-rep reliabilities (0.78 worst case, 0.93 best) and 16 reps (0.88).
+
+# %%
+# F2. Classes needed at 8 and 16 reps
+R8 = {"8-rep core, worst (0.31)": 0.78, "8-rep core, best (0.62)": 0.93, "16 reps, worst (0.31)": 0.88}
+for e, OR in EFFECTS.items():
+    for k, rho in R8.items():
+        c = classes_needed(rho, OR)
+        print(f"{e:<32} {k:<26} rho {rho:.2f}: {c} classes")
+
+# %% [markdown]
+# ## F3. 28 usable DBs per class, and the 90°-only core
+#
+# Added 2026-12-25 after the partner review. F and F2 assume all 40 DBs in a class have a rookie outcome; in this sample only about 70% do, so F3 uses the share actually observed. It also covers the 90°-only core (4 left + 4 right): its worst case depends on how much left and right breaks share (notebook 09, part 4). Same simulation as F; with 1,000 simulations per point, counts can move by about one class between runs.
+
+# %%
+SHARE = float(cr.inj_rookie.notna().mean()) if "inj_rookie" in cr else 0.70
+CLASS = int(round(40 * SHARE))
+RHOS3 = {"Teryl Austin 2 today": 0.15, "W drill today": 0.47, "Box drill today": 0.76,
+         "90° core, worst, left and right unrelated": 0.64, "90° core, worst, halfway": 0.73,
+         "90° core, worst, one trait": 0.78, "90° core, best": 0.93}
+F3 = pd.DataFrame([dict(effect=e, measure=k, reliability=rho, classes=classes_needed(rho, OR))
+                   for e, OR in EFFECTS.items() for k, rho in RHOS3.items()])
+print(f"F3. POWER: {SHARE:.0%} of DBs have a rookie outcome -> {CLASS} usable DBs per class; rookie listing rate {P0:.1%}; 80% power, one-sided 0.05")
+for r in F3.itertuples():
+    c = "more than 60" if pd.isna(r.classes) else int(r.classes)
+    print(f"   {r.effect:<32} {r.measure:<42} reliability {r.reliability:.2f}: {c} classes")
+F3.to_csv(OUT / "F3_power_usable_per_class.csv", index=False)
+CLASS = 40

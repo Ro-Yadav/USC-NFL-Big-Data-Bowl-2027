@@ -9,8 +9,10 @@
 # | B | Which body parts follow a dip (Jackson's hip-adductor point) | Descriptive only |
 # | C | Is it break shape, or does everything dip before a listing? | Pre-registered |
 # | D | Break workload, acute vs. chronic (1 game vs. last 4) | Pre-registered |
+# | G | Weeks with no own normal yet; do tight-style DBs dip more often? | Descriptive, rule for G2 |
+# | H | Can game data measure fatigue sensitivity (second half vs. first half)? | Pre-registered |
 #
-# **Run** from `Ben_EDA/` after notebook 02 (uses `outputs/cache/`). Takes a few minutes. Each item ends with a **SEND BACK** cell: copy what that one cell prints and paste it back. Outputs also go to `outputs/06_risk_profiles/`.
+# **Run** from `Ben_EDA/` after notebook 02 (uses `outputs/cache/`). Takes a few minutes. Each item ends with a summary cell that prints its results. Outputs also go to `outputs/06_risk_profiles/`.
 
 # %% [markdown]
 # ## Pre-registration (fixed 2026-12-17, before the full-data run)
@@ -73,7 +75,6 @@ def boot_rate(d, col, ids="nflId", n=N_BOOT):
     s, c = g["sum"].to_numpy()[idx].sum(1), g["size"].to_numpy()[idx].sum(1)
     return d[col].mean(), np.percentile(s / c, 2.5), np.percentile(s / c, 97.5)
 
-
 # %% [markdown]
 # ## A. Risk tiers
 
@@ -112,7 +113,7 @@ for grp, d in [("All DBs", R), ("Corners", R[R.group == "Corners"])]:
 pd.concat({f"{k[0]}|{k[1]}": v for k, v in TIERS.items()}).to_csv(OUT / "A_tiers.csv")
 
 # %%
-# ===== SEND BACK: A =====
+# Summary: A
 print("A. RISK TIERS")
 for (kind, grp), T in TIERS.items():
     top, mid, low = (["big dip", "mild dip", "steady"] if kind == "dip" else ["tight", "middle", "wide"])
@@ -121,6 +122,31 @@ for (kind, grp), T in TIERS.items():
           f"verdict: {gradient_verdict(T, top, mid, low)}")
     for r in T.itertuples():
         print(f"   {r.tier:<9} weeks {r.weeks:>5}  events {r.events:>3}  rate {r.rate:6.2%}  [{r.lo:6.2%}, {r.hi:6.2%}]  x{r.vs_overall:4.2f}")
+
+# %% [markdown]
+# ## Risk spectrum
+#
+# Added 2026-12-19 for the deck's spectrum chart: weeks and listings along `wide_ba_chg`, and the listing rate by fifth.
+
+# %%
+# Risk spectrum: weeks and listings along the signal
+d = R.dropna(subset=["wide_ba_chg", "label_lower"]).copy()
+print(f"weeks {len(d)}, listings {int(d.label_lower.sum())}, "
+      f"min {d.wide_ba_chg.min():+.3f}, max {d.wide_ba_chg.max():+.3f}")
+print("quantiles:", {k: round(v, 3) for k, v in d.wide_ba_chg.quantile([.05, .10, .25, .30, .50, .75, .90, .95]).items()})
+
+# shape of the spectrum: weeks and listings per 0.05 bin (end bins include the tails)
+edges = np.round(np.arange(-0.60, 0.6001, 0.05), 2)
+d["bin"] = pd.cut(d.wide_ba_chg.clip(-0.5999, 0.5999), edges)
+for b, g in d.groupby("bin", observed=False):
+    print(f"bin {b.left:+.2f} to {b.right:+.2f}: weeks {len(g):4d}  listings {int(g.label_lower.sum())}")
+
+# risk along the spectrum: listing rate by fifth, 95% interval from resampling players
+d["fifth"] = pd.qcut(d.wide_ba_chg, 5, labels=False)
+for k, g in d.groupby("fifth"):
+    m, lo, hi = boot_rate(g, "label_lower")
+    print(f"fifth {k + 1}: {g.wide_ba_chg.min():+.3f} to {g.wide_ba_chg.max():+.3f}  weeks {len(g)}  "
+          f"listings {int(g.label_lower.sum())}  rate {m:.1%} [{lo:.1%}, {hi:.1%}]")
 
 # %% [markdown]
 # ## B. Injury type
@@ -149,7 +175,7 @@ display(EV[EV.has_signal][["player", "group", "season", "week", "injury_part", "
 EV.to_csv(OUT / "B_listings_by_part.csv", index=False)
 
 # %%
-# ===== SEND BACK: B =====
+# Summary: B
 print("B. INJURY TYPE (lower-body listings)")
 print(f"all lower-body listings: {len(EV)}; with the run-up signal: {int(EV.has_signal.sum())}; big-dip cut {big_cut:.3f}")
 print(PART.to_string())
@@ -218,7 +244,7 @@ general = (others.hi < 0).sum() >= 2
 verdict_C = "specific to break shape" if specific else ("general state" if general else "unclear")
 
 # %%
-# ===== SEND BACK: C =====
+# Summary: C
 print("C. WHAT ELSE DIPS (last game vs. own normal, in SDs of ordinary weeks; event minus ordinary)")
 for r in CT.itertuples():
     print(f"   {r.measure:<12} {r.diff_sd:+.2f}  [{r.lo:+.2f}, {r.hi:+.2f}]  events {r.events}")
@@ -254,7 +280,7 @@ D2c = bb.glm_fit(R, "wide_ba_chg", "label_lower", ADJ)
 print("D1 acwr:", D1); print("D2 without:", D2a); print("D2 with acwr:", D2b); print("02 reference (all weeks):", D2c)
 
 # %%
-# ===== SEND BACK: D =====
+# Summary: D
 def fmt(f):
     return "not estimable" if not f else f"OR {f['effect']:.3f} per SD, p {f['p']:.4f}, n {f['n']}, events {f['events']}"
 
@@ -269,3 +295,70 @@ print(f"D2 wide_ba_chg, same weeks, with ratio:    {fmt(D2b)}")
 print(f"   (notebook 02 reference, all weeks: {fmt(D2c)})")
 d2_hold = bool(D2b and D2b['effect'] < 1 and D2b['p'] < 0.05)
 print(f"   verdict D2: {'holds' if d2_hold else 'does not hold at p < 0.05'}")
+
+# %% [markdown]
+# ## G. Weeks with no own normal yet, and style vs. dips
+#
+# Added 2026-12-23. **G1** (descriptive): how many player-weeks lack a signal. Player-weeks start at week 5 by design (four earlier games are needed), so weeks 1–4 of every season can't be profiled at all; this counts the gap from week 5 on. **G2**: do tight-style DBs (season level `wide_med_lvl`) dip more often? **Rule:** style and dips are separate if |Spearman| < 0.2 or p > 0.05.
+
+# %%
+# G. Weeks with no own normal yet, and whether tight-style DBs dip more often
+from scipy.stats import spearmanr
+cut30 = R.wide_ba_chg.quantile(0.30)
+R["has_sig"] = R.wide_ba_chg.notna()
+print("1) Weeks with no own-normal yet")
+print(f"   player-weeks without signal: {(~R.has_sig).sum()} of {len(R)} ({(~R.has_sig).mean():.1%}); "
+      f"lower-body listings in them: {int(R.loc[~R.has_sig, 'label_lower'].sum())}")
+print("   share of player-weeks with a signal, by week:")
+print(R.groupby("week").has_sig.mean().round(2).head(8).to_string())
+print("2) Do tight-style players dip more often?")
+PS = (R[R.has_sig].assign(dip=lambda d: d.wide_ba_chg <= cut30)
+     .groupby(["nflId", "season"])
+     .agg(style=("wide_med_lvl", "last"), dip_rate=("dip", "mean"), n=("dip", "size")))
+PS = PS[PS.n >= 4].dropna()
+rho, p = spearmanr(PS["style"], PS["dip_rate"])
+print(f"   player-seasons {len(PS)}: style vs. dip rate, Spearman {rho:+.2f} (p {p:.3f})")
+PS["third"] = pd.qcut(PS["style"], 3, labels=["tight", "middle", "wide"])
+print(PS.groupby("third", observed=True).dip_rate.agg(["mean", "size"]).round(3).to_string())
+
+# %% [markdown]
+# ## H. Can game data measure fatigue sensitivity?
+#
+# Pre-registered 2026-12-23. Fatigue sensitivity in games = a player-season's median of second-half minus first-half wideness (`late_gap`, players with 4+ games). **Gate:** odd- vs. even-game reliability (Spearman–Brown) of 0.5 or more; below that, report "not measurable in games" and stop. **Test** (only if the gate passes): Spearman between `late_gap` and dip rate; supported if ρ < 0 with one-sided p < 0.05.
+
+# %%
+# H. Game stand-in for fatigue sensitivity (pre-registered 2026-12-23)
+from scipy.stats import spearmanr
+reg = set(games[games.season_type == "REG"].game_id)
+pp = pd.read_csv(DATA / "player_play.csv", usecols=["game_id", "play_id", "nfl_id", "quarter"])
+pp = pp[pp.game_id.isin(reg)]
+GL = GB.merge(pp, on=["game_id", "play_id", "nfl_id"], how="left").dropna(subset=["quarter"])
+GL["late"] = (GL.quarter >= 3).astype(int)
+
+def half_gap(g):
+    e, l = g[g.late == 0].wide, g[g.late == 1].wide
+    return l.median() - e.median() if len(e) >= 2 and len(l) >= 2 else np.nan
+
+LG = (GL.groupby(["nfl_id", "game_id"]).apply(half_gap).rename("late_gap").reset_index()
+      .dropna(subset=["late_gap"]).merge(games[["game_id", "season", "week"]], on="game_id").sort_values("week"))
+print(f"Quarter found for {len(GL) / len(GB):.0%} of breaks; late_gap for {len(LG)} player-games, median {LG.late_gap.median():+.3f}")
+
+# Gate: odd vs. even games agree?
+LG["half"] = LG.groupby(["nfl_id", "season"]).cumcount() % 2
+H = LG.pivot_table(index=["nfl_id", "season"], columns="half", values="late_gap", aggfunc="median").dropna()
+r_half = H[0].corr(H[1], method="spearman"); rel = 2 * r_half / (1 + r_half)
+print(f"Gate: {len(H)} player-seasons, odd vs. even r {r_half:+.2f}, reliability (Spearman–Brown) {rel:.2f} -> "
+      f"{'PASS' if rel >= 0.5 else 'FAIL: not measurable in games'}")
+
+# Test: tightens late (negative late_gap) <-> dips more often?
+sens = (LG.groupby(["nfl_id", "season"]).late_gap.agg(["median", "size"]).reset_index()
+        .rename(columns={"nfl_id": "nflId", "median": "late_sens", "size": "n_games"}))
+PF = (R[R.wide_ba_chg.notna()].assign(dip=lambda d: d.wide_ba_chg <= -0.082)
+      .groupby(["nflId", "season"]).agg(dip_rate=("dip", "mean"), n=("dip", "size")).reset_index()
+      .merge(sens, on=["nflId", "season"]).query("n >= 4 and n_games >= 4"))
+rho, p2 = spearmanr(PF.late_sens, PF.dip_rate)
+p1 = p2 / 2 if rho < 0 else 1 - p2 / 2
+print(f"Test: {len(PF)} player-seasons, late_gap vs. dip rate Spearman {rho:+.2f}, one-sided p {p1:.3f} -> "
+      f"{'supported' if (rho < 0 and p1 < 0.05) else 'not supported'}")
+PF["third"] = pd.qcut(PF.late_sens, 3, labels=["tightens late", "middle", "widens late"])
+print(PF.groupby("third", observed=True).dip_rate.agg(["mean", "size"]).round(3).to_string())
